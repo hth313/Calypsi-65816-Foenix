@@ -56,6 +56,6 @@ struct _SystemControl {
   };
 };
 
-#include <foenix/gavin.h>
+#include <c256/gavin.h>
 
 #endif // __C256_SYSTEM_H__

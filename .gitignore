@@ -1,4 +1,2 @@
 *.a
-obj/*.o
-obj/*.lst
-obj/c256*
+obj

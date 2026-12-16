@@ -1,4 +1,4 @@
-#include <stdio.h>
+#include <calypsi/stubs.h>
 #include <errno.h>
 
 long _Stub_lseek (int fd, long offset, int whence) {

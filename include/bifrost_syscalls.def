@@ -1,0 +1,163 @@
+SYSCALL_ENTRY(0,  void, sys_warm_boot,   (void), ())
+SYSCALL_ENTRY(1,  void, sys_enter_debug, (void), ())
+SYSCALL_ENTRY(2,  uint16_t, sys_get_dip, (void), ())
+
+/**
+ * Attempt to open a file given the path to the file and the mode.
+ *
+ * N.B.: fsys_open returns a channel ID, and fsys_close accepts a channel ID.
+ * read and write access, seek, eof status, etc. will be handled by the channel
+ * calls.
+ *
+ * Inputs:
+ * path = the ASCIIZ string containing the path to the file.
+ * mode = the mode (e.g. r/w/create)
+ *
+ * Returns:
+ * the channel ID for the open file (negative if error)
+ */
+SYSCALL_ENTRY(3,  int, fsys_open,        (const char __far *path, int mode), (path, mode))
+
+/**
+ * Close access to a previously open file.
+ *
+ * Inputs:
+ * fd = the channel ID for the file
+ *
+ * Returns:
+ * 0 on success, negative number on failure
+ */
+SYSCALL_ENTRY(4,  int, fsys_close,       (int fd), (fd))
+
+/*
+ * Read bytes from the channel
+ *
+ * Inputs:
+ *  channel = the number of the channel
+ *  buffer = the buffer into which to copy the channel data
+ *  size = the size of the buffer.
+ *
+ * Returns:
+ *  number of bytes read, any negative number is an error code
+ */
+SYSCALL_ENTRY(5,  size_t, chan_read,     (int fd, void __far *buf, size_t len), (fd, buf, len))
+
+/*
+ * Write a bytes to the channel
+ *
+ * Inputs:
+ *  channel = the number of the channel
+ *  buffer = the buffer containing the data to write
+ *  size = the size of the buffer.
+ *
+ * Returns:
+ *  number of bytes written, any negative number is an error code
+ */
+SYSCALL_ENTRY(6,  size_t, chan_write,    (int fd, const void __far *buf, size_t len), (fd, buf, len))
+
+/*
+ * Ensure that any pending writes to teh device have been completed
+ *
+ * Inputs:
+ *  channel = the number of the channel
+ *
+ * Returns:
+ *  0 on success, any negative number is an error code
+ */
+SYSCALL_ENTRY(7,  int, chan_flush,       (int fd), (fd))
+
+/*
+ * Attempt to set the position of the channel cursor (if supported)
+ *
+ * Inputs:
+ *  channel = the number of the channel
+ *  position = the position of the cursor
+ *  base = whether the position is from the beginning of the channel, relative to the current position,
+ *         or relative to the end of the channel
+ *
+ * Returns:
+ *  0 = success, a negative number is an error.
+ */
+SYSCALL_ENTRY(8,  long, chan_seek,       (int fd, long offset, int whence), (fd, offset, whence))
+
+/**
+ * Attempt to open a directory for scanning
+ *
+ * Inputs:
+ * path = the path to the directory to open
+ *
+ * Returns:
+ * the handle to the directory if >= 0. An error if < 0
+ */
+SYSCALL_ENTRY(9,  int, fsys_opendir,     (const char __far *path), (path))
+
+/**
+ * Close a previously open directory
+ *
+ * Inputs:
+ * dir = the directory handle to close
+ *
+ * Returns:
+ * 0 on success, negative number on error
+ */
+SYSCALL_ENTRY(10, int, fsys_closedir,    (int dir), (dir))
+
+/**
+ * Attempt to read an entry from an open directory
+ *
+ * Inputs:
+ * dir = the handle of the open directory
+ * file = pointer to the t_file_info structure to fill out.
+ *
+ * Returns:
+ * 0 on success, negative number on failure
+ */
+SYSCALL_ENTRY(11, int, fsys_readdir,     (int dir, t_file_info __far * file), (dir, file))
+
+/**
+ * Delete a file or directory
+ *
+ * Inputs:
+ * path = the path of the file or directory to delete.
+ *
+ * Returns:
+ * 0 on success, negative number on failure.
+ */
+SYSCALL_ENTRY(12, int, fsys_delete,      (const char __far *path), (path))
+
+/*
+ * Load a file into memory at the designated destination address.
+ *
+ * If destination = 0, the file must be in a recognized binary format
+ * that specifies its own loading address.
+ *
+ * Inputs:
+ * path = the path to the file to load
+ * destination = the destination address (0 for use file's address)
+ * start = pointer to the long variable to fill with the starting address
+ *         (0 if not an executable, any other number if file is executable
+ *         with a known starting address)
+ *
+ * Returns:
+ * 0 on success, negative number on error
+ */
+SYSCALL_ENTRY(13, int, fsys_load,        (const char __far *path, long destination, long * start), (path, destination, start))
+
+/*
+ * Get the time on the RTC
+ *
+ * Inputs:
+ * time = pointer to a rtc_time record in which to put the current time
+ */
+SYSCALL_ENTRY(14, void, rtc_get_time,    (struct tm __far *time), (time))
+
+/*
+ * Set the time on the RTC
+ *
+ * Inputs:
+ * time = pointer to a rtc_time record containing the correct time
+ */
+SYSCALL_ENTRY(15, void, rtc_set_time,    (const struct tm __far *time), (time))
+
+SYSCALL_ENTRY(16, irq_handler_t, irq_set_handler, (int irq_num, irq_handler_t fn), (irq_num, fn))
+SYSCALL_ENTRY(17, void,          irq_enable,      (int irq_num, bool enable),     (irq_num, enable))

@@ -1,12 +1,7 @@
 #ifndef __C256_GAVIN_H__
 #define __C256_GAVIN_H__
 
-//#include <foenix/interrupt.h>
-//#include <foenix/joystick.h>
-//#include <foenix/rtc.h>
-#include <foenix/system.h>
-//#include <foenix/timer.h>
-//#include <foenix/uart.h>
+#include <c256/system.h>
 
 struct CompleteGavin {
   union {

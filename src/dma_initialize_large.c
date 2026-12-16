@@ -1,9 +1,10 @@
+#if defined(__CALYPSI_TARGET_SYSTEM_C256__)
+
 #pragma rtattr initialize="large"
 
 #include <stddef.h>
 #include <stdint.h>
-#include <foenix/dma.h>
-#include <foenix/vicky.h>
+#include <foenix.h>
 #include "support.h"
 
 struct __init_data {
@@ -25,3 +26,5 @@ void __initialize_sections(__far struct __init_data *p,
     p++;
   }
 }
+
+#endif // __CALYPSI_TARGET_SYSTEM_C256__

@@ -1,7 +1,8 @@
+#if defined(__CALYPSI_TARGET_SYSTEM_C256__)
+
 #include <stdlib.h>
 #include <string.h>
-#include <foenix/dma.h>
-#include <foenix/vicky.h>
+#include <c256.h>
 #include "support.h"
 
 void *memcpy_dma (void *dest, const void *src, uint32_t n) {
@@ -59,3 +60,5 @@ void *memcpy_dma (void *dest, const void *src, uint32_t n) {
   }
   return dest;
 }
+
+#endif // __CALYPSI_TARGET_SYSTEM_C256__

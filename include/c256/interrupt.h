@@ -10,41 +10,19 @@ typedef struct InterruptControllerPending {
   uint8_t reg3;
 } InterruptController_t;
 
-// Register 0 bits
-#define InterruptStartOfFrame      (1 << 0)
-#define InterruptStartOfLine       (1 << 1)
-#define InterruptTimer0            (1 << 2)
-#define InterruptTimer1            (1 << 3)
-#define InterruptTimer2            (1 << 4)
-#define InterruptRTC               (1 << 5)
-#define InterruptFloppy            (1 << 6)
-#define InterruptMouse             (1 << 7)
-
-// Register 1 bits
-#define InterruptKeyboard          (1 << 0)
-#define InterruptSpriteCollision   (1 << 1)
-#define InterruptBitmapCollision   (1 << 2)
-#define InterruptSerial2           (1 << 3)
-#define InterruptSerial1           (1 << 4)
-#define InterruptMIDI              (1 << 5)
-#define InterruptParallel          (1 << 6)
-#define InterruptSD                (1 << 7)
-
-// Register 2 bits
-#define InterruptOPL3              (1 << 0)
-#define InterruptGabe0             (1 << 1)
-#define InterruptGabe1             (1 << 2)
-#define InterruptVdma              (1 << 3)
-#define InterruptTileCollision     (1 << 4)
-#define InterruptGabe2             (1 << 5)
-#define InterruptExternalExpansion (1 << 6)
-#define InterruptInsertSD          (1 << 7)
-
-// Register 3 bits
-#define InterruptOPN2              (1 << 0)
-#define InterruptOPM               (1 << 1)
-#define InterruptIDE               (1 << 2)
-
+enum interrupt {
+  // Register 0 bits
+  InterruptStartOfFrame, InterruptStartOfLine, InterruptTimer0, InterruptTimer1,
+  InterruptTimer2, InterruptRTC, InterruptFloppy, InterruptMouse,
+  // Register 1 bits
+  InterruptKeyboard, InterruptSpriteCollision, InterruptBitmapCollision, InterruptSerial2,
+  InterruptSerial1, InterruptMIDI, InterruptParallel, InterruptSD,
+  // Register 2 bits
+  InterruptOPL3, InterruptGabe0, InterruptGabe1, InterruptVdma,
+  InterruptTileCollision, InterruptGabe2, InterruptExternalExpansion, InterruptInsertSD,
+  // Register 3 bits
+  InterruptOPN2, InterruptOPM, InterruptIDE
+};
 
 // Interrupt mask register. A bit value of 0 enables an interrupt,
 // a value of 1 disables it.

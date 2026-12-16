@@ -2,7 +2,7 @@
 #define __DMA_H__
 
 #include <stdint.h>
-#include "foenix/vicky.h"
+#include "c256/vicky.h"
 
 // ----------------------------------------------------------------------
 //

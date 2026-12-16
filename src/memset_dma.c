@@ -1,6 +1,8 @@
+#if defined(__CALYPSI_TARGET_SYSTEM_C256__)
+
 #include <stdlib.h>
 #include <string.h>
-#include "foenix/dma.h"
+#include "foenix.h"
 #include "support.h"
 
 void *memset_dma (void *s, int c, uint32_t n) {
@@ -52,3 +54,5 @@ void *memset_dma (void *s, int c, uint32_t n) {
   }
   return s;
 }
+
+#endif // __CALYPSI_TARGET_SYSTEM_C256__
