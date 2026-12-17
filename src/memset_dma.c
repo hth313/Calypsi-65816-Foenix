@@ -2,22 +2,22 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include "foenix.h"
+#include "c256.h"
 #include "support.h"
 
 void *memset_dma (void *s, int c, uint32_t n) {
   if (in_vram(s)) {
 
     // Enable VDMA
-    VDMA_CONTROL_REG = VDMA_CTRL_Enable | SDMA_CTRL0_TRF_Fill;
+    VDMA.control = VDMA_CTRL_Enable | VDMA_CTRL_TRF_Fill;
 
-    VDMA_DST_ADDY = s;
+    VDMA.dst = vicky_address(s);
 
-    VDMA_BYTE_2_WRITE = c;
-    VDMA_SIZE = n;
+    VDMA.fill = c;
+    VDMA.size = n;
 
     // Start VDMA
-    VDMA_CONTROL_REG |= VDMA_CTRL_Start_TRF;
+    VDMA.control |= VDMA_CTRL_Start_TRF;
 
     // When started, the 65816 is held, but it takes a few cycles.
     // Provide a short delay to ensure that we do not execute too far
@@ -27,20 +27,20 @@ void *memset_dma (void *s, int c, uint32_t n) {
 
     wait_for_VDMA_to_finish();
 
-    VDMA_CONTROL_REG = 0;
+    VDMA.control = 0;
 
   } else {
 
-    // Enable VDMA
-    SDMA_CTRL_REG0 = SDMA_CTRL0_Enable | SDMA_XFER_SRAM2SRAM | SDMA_CTRL0_TRF_Fill;
+    // Enable SDMA
+    SDMA.control = SDMA_CTRL0_Enable | SDMA_XFER_SRAM2SRAM | SDMA_CTRL0_TRF_Fill;
 
-    SDMA_DST_ADDY = s;
+    SDMA.dst = s;
 
-    SDMA_BYTE_2_WRITE = c;
-    SDMA_SIZE = n;
+    SDMA.fill = c;
+    SDMA.size = n;
 
     // Start SDMA
-    SDMA_CTRL_REG0 |= SDMA_CTRL0_Start_TRF;
+    SDMA.control |= SDMA_CTRL0_Start_TRF;
 
     // When started, the 65816 is held, but it takes a few cycles.
     // Provide a short delay to ensure that we do not execute too far
@@ -50,7 +50,7 @@ void *memset_dma (void *s, int c, uint32_t n) {
 
     // As the CPU is stopped during DMA, when we resume it will
     // be done, now disable the DMA.
-    SDMA_CTRL_REG0 = 0;
+    SDMA.control = 0;
   }
   return s;
 }

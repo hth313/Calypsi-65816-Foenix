@@ -232,13 +232,13 @@ struct _C256_IO {
 
 #define C256_IO (* (volatile struct _C256_IO __IO *)0xaf0000)
 
-#define VDMA                  C256_IO.vdma
-#define SDMA                  C256_IO.sdma
-#define RTC                  C256_IO.rtc
-#define SDC                  C256_IO.sdc
-#define PS2                  C256_IO.ps2
-#define UART                 C256_IO.uart
-#define Vicky                C256_IO.vicky
-#define Sid                  C256_IO.sid
+#define VDMA     C256_IO.vdma
+#define SDMA     C256_IO.sdma
+#define RTC      C256_IO.rtc
+#define SDC      C256_IO.sdc
+#define PS2      C256_IO.ps2
+#define UART     C256_IO.uart
+#define Vicky    C256_IO.vicky
+#define Sid      C256_IO.sid
 
 #endif // __C256_H__
