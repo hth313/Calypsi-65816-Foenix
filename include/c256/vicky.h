@@ -139,9 +139,6 @@ typedef struct vdma {
 #define VDMA_STAT_VDMA_IPS    0x80 // If Set to 1, VDMA Transfer in Progress.
                 // Do not attempt to access VRAM while a VDMA is in progress!
 
-// Video DMA
-#define VDMA ((vdma_t __far *)0xaf0400)
-
 // 24-bit color
 typedef struct color24 {
   uint8_t  blue;

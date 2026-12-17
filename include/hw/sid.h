@@ -16,7 +16,7 @@ struct _SID_voice {
 #define SID_TRIANGLE   0x10
 #define SID_SAW_TOOTH  0x20
 #define SID_SQUARE     0x40
-#define SID_NOICE      0x80
+#define SID_NOISE      0x80
   uint8_t attack_decay;
   uint8_t sustain_release;
 };

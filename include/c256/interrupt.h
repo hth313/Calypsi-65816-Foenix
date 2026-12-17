@@ -24,21 +24,6 @@ enum interrupt {
   InterruptOPN2, InterruptOPM, InterruptIDE
 };
 
-// Interrupt mask register. A bit value of 0 enables an interrupt,
-// a value of 1 disables it.
-#define InterruptMask      ( * (volatile InterruptController_t *) 0x00014c )
-
-// Interrupt pending register. A value of 1 indicates that an interrupt
-// is pending. Writing a 1 acknowledges the interrupt and resets the bit.
-#define InterruptPending   ( * (volatile InterruptController_t *) 0x000140 )
-
-// Trigger on a high or low signal to GABE.
-#define InterruptPolarity  ( * (volatile InterruptController_t *) 0x000144 )
-
-// Detect interrupt on edge transition if set to 1, level on 0.
-// The kernel initializes these to 1.
-#define EdgeDetection      ( * (volatile InterruptController_t *) 0x000148 )
-
 typedef enum InterruptEnable {
   EnabledInterrupt, DisabledInterrupt
 } InterruptEnable_t;

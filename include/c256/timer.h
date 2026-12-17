@@ -27,15 +27,11 @@ enum timer_direction { CountDown, CountUp };
 
 enum timer_control { TimerEnable = 1, TimerClear = 2, TimerLoad = 4, TimerCountUp = 8, TimerCountDown = 0 };
 
-// There are three timers, use them as timer[n].field,
-// where n is 0-2.
-#define Timer ((timer_t *)0x0160)
-
-#define SetTimeValue(tv,n)  {  \
+#define SetTimeValue(tv,n) do {  \
   tv.low  = n & 0xff;          \
   tv.mid  = (n >> 8)  & 0xff;  \
   tv.high = (n >> 16) & 0xff;  \
-}
+} while (0)
 
 #define SystemClockHz 14318180ull
 #define MillisToClockValue(millis) ((uint32_t)((SystemClockHz * (millis) + 500) / 1000LL))

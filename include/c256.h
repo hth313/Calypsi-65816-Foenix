@@ -4,11 +4,9 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <c256/dma.h>
-#include <c256/gavin.h>
 #include <c256/interrupt.h>
 #include <c256/network.h>
 #include <c256/sdc.h>
-#include <c256/system.h>
 #include <c256/timer.h>
 #include <c256/vicky.h>
 #include <hw/bq4802.h>
@@ -24,9 +22,27 @@ struct GABE {
 #define GABE_CTRL_SDC_LED   0x04
 #define GABE_CTRL_BUZZER    0x10
 #define GABE_CTRL_WRM_RST   0x80
-      uint8_t led_flash;       // $00:0001 (GABE_LED_FLASH_CTRL)
+      uint8_t led_flash;        // $00:0001 (GABE_LED_FLASH_CTRL)
+      uint16_t security_word;   // $00:0002..$00:0003
+      union {                   // $00:0004..$00:0005 (LFSR seed / random value)
+        uint16_t seed;
+        uint16_t random;
+      };
+      union {                   // $00:0006 (LFSR control)
+        struct {
+          uint8_t lfsr_enable   : 1;
+          uint8_t seed_write    : 1;
+          uint8_t               : 5;
+          uint8_t lfsr_done     : 1;
+        };
+        uint8_t lfsr_control;
+#define LFSR_ENABLE     0x01
+#define SEED_WRITE      0x02
+#define LFSR_DONE       0x80
+      };
+      uint8_t system_status;    // $00:0007 (Machine ID / system status)
     };
-    char _initial_slip[0x100];
+    char _initial_skip[0x100];
   };
   union {
     struct {
@@ -48,7 +64,7 @@ struct GABE {
       uint32_t add_b;
       uint32_t add_result;
     } math;
-    char _math_skip[0x40];
+    char _skip_math[0x40];
   };
   union {
     struct {
@@ -57,10 +73,11 @@ struct GABE {
       InterruptController_t edge;
       InterruptController_t mask;
     } interrupt;
-    char _interrupt_skip[0x20];
+    char _skip_interrupt[0x20];
   };
   union {
-    char _timer_skip[0x20];             // 0x0160
+    timer_t timer[3];                   // 0x0160..0x0177 (3 * 8 = 24 bytes)
+    char _skip_timer[0x20];             // 0x0160..0x017F
   };
 };
 
@@ -75,6 +92,7 @@ struct GABE {
 
 #define Math        GABE.math
 #define Interrupt   GABE.interrupt
+#define Timer       GABE.timer
 
 #define GABE_MSTR_CTRL      (&GABE.control)
 #define GABE_LED_FLASH_CTRL (&GABE.led_flash)
@@ -82,24 +100,32 @@ struct GABE {
 struct _C256_IO {
   union {                         // base registers
     struct _Vicky vicky;
-    char _vicky_skip[0x0100];
+    char _skip_vicky[0x0100];
   };
   union {
     bitmap_t bitmap[2];           // bitmap registers offset 0x0100
-    char _bitmap_skip[0x100];
+    char _skip_bitmap[0x100];
   };
-  union {
-    tilemap_t tilemap[4];         // timemap registers offset 0x0200
-    char _tilemap_skip[0x80];
-  };
-  union {
-    tileset_t tileset[8];         // tileset registers offset 0x0280
-    char _tileset_skip[0x80];
+  union {                         // $AF:0200..$AF:02FF: Tiles Control Registers
+    struct {
+      union {
+        tilemap_t tilemap[4];     // $AF:0200..$AF:022F (4 * 12 = 48 bytes)
+        char _skip_tilemap[0x80];
+      };
+      tileset_t tileset[8];       // $AF:0280..$AF:029F 8 tilesets
+    };
+    char _tile_control_skip[0x100];
   };
   char _collision[0x100];         // not implemented?
-  union {
-    vdma_t vdma;
-    char _vdma_skip[0x100];
+  union {                         // $AF:0400..$AF:04FF: VDMA & SDMA Control Registers
+    struct {
+      union {
+        vdma_t vdma;              // $AF:0400..$AF:040F
+        char _pad_vdma[0x20];     // $AF:0400..$AF:041F
+      };
+      sdma_t sdma;                // $AF:0420..$AF:0430
+    };
+    char _skip_vdma[0x100];
   };
   char mouse_pointer_data[2][0x100];
   union {
@@ -111,7 +137,7 @@ struct _C256_IO {
           uint16_t y;
           uint8_t packet[3];
         } mouse;
-        char _mouse_skip[11];
+        char _skip_mouse[11];
       };
       uint8_t model_major;        // C256 model major
       uint8_t model_minor;        // C256 model minor
@@ -119,7 +145,7 @@ struct _C256_IO {
       uint8_t fpga_mor;           // FPGA month of release
       uint8_t fpga_yor;           // FPGA year of release
     };
-    char _mouse_rev_skip[0x100];
+    char _skip_mouse_rev[0x100];
   };
   union {
     struct _RTC rtc;
@@ -127,7 +153,7 @@ struct _C256_IO {
   };
   union {
     sprite_t sprite[64];          // sprite registers offset 0x1000
-    char _sprite_skip[0x200];
+    char _skip_sprite[0x200];
   };
   char _reserved2[0x200];
   union {
@@ -150,13 +176,19 @@ struct _C256_IO {
   char _reserved_9000[0x1000];    // $AF:9000..$AF:9FFF
   uint8_t text_ram[0x2000];       // $AF:A000..$AF:BFFF (Text character matrix)
   // $AF:C000..$AF:E1FF (0x2200 bytes total)
-  uint8_t color_ram[0x2000];      // $AF:C000..$AF:DFFF (Text foreground/background attributes)
-  char _reserved_e000[0x0200];    // $AF:E000..$AF:E1FF
-  uint8_t gamma_blue[0x400];      // $AF:C000..$AF:C3FF
-  uint8_t gamma_green[0x400];     // $AF:C400..$AF:C7FF
-  uint8_t gamma_red[0x400];       // $AF:C800..$AF:CBFF
-  uint8_t mouse_graphic[0x400];   // $AF:CC00..$AF:CFFF
-  char _reserved_d000[0x1200];    // $AF:D000..$AF:E1FF
+  union {                         // $AF:C000..$AF:E1FF (0x2200 bytes total)
+    struct {
+      uint8_t color_ram[0x2000];      // $AF:C000..$AF:DFFF (Text foreground/background attributes)
+      char _reserved_e000[0x0200];    // $AF:E000..$AF:E1FF
+    };
+    struct {
+      uint8_t gamma_blue[0x400];      // $AF:C000..$AF:C3FF
+      uint8_t gamma_green[0x400];     // $AF:C400..$AF:C7FF
+      uint8_t gamma_red[0x400];       // $AF:C800..$AF:CBFF
+      uint8_t mouse_graphic[0x400];   // $AF:CC00..$AF:CFFF
+      char _reserved_d000[0x1200];    // $AF:D000..$AF:E1FF
+    };
+  };
   union {                         // $AF:E200..$AF:E20F
     // AF E200 floating point
     char _skip_floating_point[0x10];
@@ -200,16 +232,13 @@ struct _C256_IO {
 
 #define C256_IO (* (volatile struct _C256_IO __IO *)0xaf0000)
 
-//#define SystemControl        C256_IO.system_control
-//#define DMA                  C256_IO.dma
+#define VDMA                  C256_IO.vdma
+#define SDMA                  C256_IO.sdma
 #define RTC                  C256_IO.rtc
 #define SDC                  C256_IO.sdc
-//#define InterruptController  C256_IO.interrupt_controller
-//#define Timer                C256_IO.timer
 #define PS2                  C256_IO.ps2
 #define UART                 C256_IO.uart
 #define Vicky                C256_IO.vicky
 #define Sid                  C256_IO.sid
-//#define DIP                  C256_IO.dip
 
 #endif // __C256_H__
